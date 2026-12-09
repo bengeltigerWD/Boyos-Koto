@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f0c29">
+    <meta name="description" content="ইসলামিক বয়স ক্যালকুলেটর - আপনার বয়স ও জীবনের হিসাব">
+    <title>বয়স ক্যালকুলেটর | Islamic Age Calculator</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Favicon & Apple Icon (আপনার logo.jpg ফাইল এখানে ব্যবহৃত হবে) -->
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="apple-touch-icon" href="logo.jpg">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="বয়স">
+
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #00f2fe;
+            --primary-dark: #4facfe;
+            --bg-dark: #0f0c29;
+            --bg-mid: #302b63;
+            --bg-light: #24243e;
+            --text-muted: #a0a0c0;
+            --card-bg: rgba(255,255,255,0.06);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark), var(--bg-mid), var(--bg-light));
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 242, 254, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(79, 172, 254, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 80%, rgba(0, 242, 254, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgPulse { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        .particles {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        .main-wrapper { width: 100%; max-width: 720px; margin-top: 12px; z-index: 1; }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .top-bar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .top-bar-logo svg {
+            width: 28px; height: 28px;
+            filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.5));
+        }
+
+        .top-actions { display: flex; gap: 6px; }
+
+        .top-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-family: 'Hind Siliguri', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+        }
+
+        .top-btn:hover {
+            background: rgba(0, 242, 254, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .top-btn svg { width: 14px; height: 14px; }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header { text-align: center; margin-bottom: 18px; animation: fadeInDown 0.8s ease 0.1s both; }
+
+        .header h1 {
+            font-size: 1.9rem; font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark), var(--primary));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease infinite;
+            margin-bottom: 4px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+            100% { background-position: 0% center; }
+        }
+
+        .header p { color: var(--text-muted); font-size: 0.85rem; }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 22px 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .live-clock {
+            display: flex; justify-content: center;
+            gap: 10px; flex-wrap: wrap;
+            margin-bottom: 18px; padding: 12px;
+            background: rgba(0, 242, 254, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 242, 254, 0.15);
+        }
+
+        .clock-item { text-align: center; min-width: 70px; }
+        .clock-item .value {
+            font-size: 1.1rem; font-weight: 700; color: var(--primary);
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.5);
+        }
+        .clock-item .label {
+            font-size: 0.62rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .date-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .date-grid label {
+            display: block; margin-bottom: 5px;
+            color: #c0c0e0; font-size: 0.8rem; font-weight: 500;
+        }
+
+        .date-grid select {
+            width: 100%; padding: 11px 8px;
+            font-size: 0.95rem;
+            font-family: 'Hind Siliguri', sans-serif;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(0, 242, 254, 0.3);
+            border-radius: 10px; color: #fff;
+            outline: none; transition: all 0.3s ease;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300f2fe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 6px center;
+            background-size: 14px;
+            padding-right: 26px;
+        }
+
+        .date-grid select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+        }
+
+        .date-grid select option { background: #1a1a3e; color: #fff; }
+
+        .btn-group { display: flex; gap: 8px; margin-bottom: 16px; }
+
+        .btn {
+            flex: 1; padding: 12px 16px;
+            font-size: 0.95rem;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-weight: 600; border: none;
+            border-radius: 12px; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+            box-shadow: 0 4px 20px rgba(0, 242, 254, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 242, 254, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+        }
+
+        #resultsGrid {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        #resultsGrid.show { display: grid; }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(80px) scale(0.9);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .result-card.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .result-card .result-icon { font-size: 1.2rem; margin-bottom: 3px; display: block; }
+        .result-card .result-label {
+            font-size: 0.65rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .result-card .result-value {
+            font-size: 0.95rem; font-weight: 700;
+            color: var(--primary); word-break: break-word; line-height: 1.4;
+        }
+
+        .result-card.full-width { grid-column: 1 / -1; }
+
+        .result-card.highlight {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(79, 172, 254, 0.1));
+            border-color: rgba(0, 242, 254, 0.4);
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.1);
+        }
+        .result-card.highlight .result-value {
+            font-size: 1.2rem;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .live-counter {
+            display: none;
+            background: linear-gradient(135deg, rgba(255, 60, 60, 0.12), rgba(255, 100, 0, 0.08));
+            border: 1px solid rgba(255, 100, 60, 0.3);
+            border-radius: 14px;
+            padding: 14px;
+            margin-top: 12px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(80px) scale(0.9);
+            transition: opacity 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .live-counter.show { display: block; }
+        .live-counter.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .live-counter .counter-title {
+            font-size: 0.8rem; color: #ff8866;
+            margin-bottom: 10px; font-weight: 500;
+        }
+        .live-counter .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+        .live-counter .counter-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 7px 3px;
+        }
+        .live-counter .counter-num {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffd700;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+        .live-counter .counter-label {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .milestone-card {
+            display: none;
+            background: linear-gradient(135deg, rgba(255, 100, 200, 0.1), rgba(200, 50, 150, 0.05));
+            border: 1px solid rgba(255, 100, 200, 0.3);
+            border-radius: 14px;
+            padding: 14px;
+            margin-top: 12px;
+            opacity: 0;
+            transform: translateY(80px) scale(0.9);
+            transition: opacity 1s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .milestone-card.show { display: block; }
+        .milestone-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .milestone-card .milestone-title {
+            font-size: 0.85rem;
+            color: #ff80d0;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .milestone-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .milestone-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 0.82rem;
+        }
+
+        .milestone-item .mi-label { color: #d0c0e0; }
+        .milestone-item .mi-value { color: #ff80d0; font-weight: 600; }
+
+        .islamic-section {
+            display: none;
+            margin-top: 14px;
+            opacity: 0;
+            transform: translateY(80px);
+            transition: opacity 1.1s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 1.1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .islamic-section.show { display: block; }
+        .islamic-section.visible { opacity: 1; transform: translateY(0); }
+
+        .ayah-card {
+            background: linear-gradient(135deg, rgba(0, 200, 100, 0.1), rgba(0, 150, 100, 0.05));
+            border: 1px solid rgba(0, 200, 100, 0.3);
+            border-radius: 14px;
+            padding: 16px 14px;
+            margin-bottom: 10px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ayah-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .ayah-card .arabic {
+            font-family: 'Amiri', serif;
+            font-size: 1.35rem;
+            color: #7fffd4;
+            line-height: 2;
+            margin-bottom: 10px;
+            direction: rtl;
+            text-shadow: 0 0 20px rgba(127, 255, 212, 0.3);
+        }
+
+        .ayah-card .bangla-translation {
+            font-size: 0.88rem;
+            color: #d0f0e0;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        .ayah-card .reference {
+            font-size: 0.78rem;
+            color: var(--primary);
+            font-weight: 600;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(0, 242, 254, 0.2);
+        }
+
+        .hadith-card {
+            background: linear-gradient(135deg, rgba(255, 200, 0, 0.08), rgba(255, 150, 0, 0.05));
+            border: 1px solid rgba(255, 200, 0, 0.3);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hadith-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .hadith-card .hadith-title {
+            font-size: 0.82rem;
+            color: #ffd700;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .hadith-card .hadith-text {
+            font-size: 0.85rem;
+            color: #f0e0b0;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .hadith-card .hadith-ref {
+            font-size: 0.72rem;
+            color: #ffb347;
+            text-align: right;
+            font-style: italic;
+        }
+
+        .divine-reminder {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.15), rgba(75, 0, 130, 0.1));
+            border: 1px solid rgba(138, 43, 226, 0.4);
+            border-radius: 14px;
+            padding: 16px 14px;
+            text-align: center;
+            margin-bottom: 10px;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.15);
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .divine-reminder.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .divine-reminder .arabic {
+            font-family: 'Amiri', serif;
+            font-size: 1.4rem;
+            color: #dda0dd;
+            line-height: 2;
+            margin-bottom: 10px;
+            direction: rtl;
+            text-shadow: 0 0 20px rgba(221, 160, 221, 0.4);
+        }
+
+        .divine-reminder .bangla-translation {
+            font-size: 0.88rem;
+            color: #e0d0f0;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .divine-reminder .reference {
+            font-size: 0.78rem;
+            color: #dda0dd;
+            font-weight: 600;
+        }
+
+        .loading-indicator {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            margin-top: 12px;
+        }
+
+        .loading-indicator.show { display: block; }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(0, 242, 254, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .loading-text::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        .history-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1a1a3e, #0f0c29);
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            transition: right 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        .history-panel.open { right: 0; }
+
+        .history-header {
+            padding: 18px 16px;
+            border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-header h2 {
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .history-close {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #fff;
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .history-close:hover { background: rgba(255, 60, 60, 0.5); }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .history-list::-webkit-scrollbar { width: 6px; }
+        .history-list::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+        .history-list::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.4); border-radius: 3px; }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.4s ease;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .history-item:hover {
+            background: rgba(0, 242, 254, 0.1);
+            border-color: rgba(0, 242, 254, 0.4);
+            transform: translateX(-3px);
+        }
+
+        .history-item .hi-dob {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .history-item .hi-age {
+            font-size: 0.78rem;
+            color: #d0d0e0;
+        }
+
+        .history-item .hi-date {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 20px;
+            font-size: 0.9rem;
+        }
+
+        .history-footer {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        .history-clear {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 60, 60, 0.15);
+            border: 1px solid rgba(255, 60, 60, 0.3);
+            color: #ff8080;
+            border-radius: 8px;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .history-clear:hover { background: rgba(255, 60, 60, 0.25); }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.show { opacity: 1; pointer-events: auto; }
+
+        .toast {
+            position: fixed; top: 20px; left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(255, 60, 60, 0.95);
+            color: #fff; padding: 12px 22px;
+            border-radius: 12px; font-size: 0.88rem;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 90%; text-align: center;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: rgba(0, 200, 100, 0.95); }
+        .toast.info { background: rgba(0, 150, 254, 0.95); }
+
+        .install-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .install-modal.show { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .install-modal-content {
+            background: linear-gradient(135deg, #1a1a3e, #0f0c29);
+            border: 1px solid rgba(0, 242, 254, 0.4);
+            border-radius: 20px;
+            padding: 28px 22px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .install-modal-content .im-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            display: block;
+            border-radius: 18px;
+            object-fit: cover;
+            filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.5));
+        }
+
+        .install-modal-content h3 {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .install-modal-content p {
+            color: #c0c0e0;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .install-modal-content .im-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 12px;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 20px rgba(0, 242, 254, 0.4);
+        }
+
+        .install-modal-content .im-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 242, 254, 0.6);
+        }
+
+        .install-modal-content .im-cancel {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .install-modal-content .im-cancel:hover { color: #fff; }
+
+        .install-guide {
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: left;
+            font-size: 0.82rem;
+            color: #d0d0e0;
+            line-height: 1.6;
+        }
+
+        .install-guide strong { color: var(--primary); }
+
+        .footer {
+            width: 100%; max-width: 720px;
+            margin-top: 20px; padding: 16px 12px;
+            text-align: center; z-index: 1;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer p {
+            color: #8888a0; font-size: 0.78rem;
+            margin-bottom: 6px; line-height: 1.6;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-bottom: 1px dashed rgba(0, 242, 254, 0.3);
+        }
+        .footer a:hover {
+            color: var(--primary-dark);
+            border-bottom-color: var(--primary-dark);
+        }
+
+        .footer-buttons {
+            display: flex; justify-content: center;
+            gap: 8px; margin-top: 12px; flex-wrap: wrap;
+        }
+
+        .footer-btn {
+            padding: 9px 18px; font-size: 0.82rem;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-weight: 600; border: none;
+            border-radius: 10px; cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none; display: inline-block;
+        }
+
+        .footer-btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .footer-btn-back:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .footer-btn-site {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+        }
+        .footer-btn-site:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 242, 254, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.5rem; }
+            .glass-card { padding: 16px 12px; border-radius: 16px; }
+            .live-clock { gap: 6px; padding: 10px 4px; }
+            .clock-item { min-width: 55px; }
+            .clock-item .value { font-size: 0.95rem; }
+            .clock-item .label { font-size: 0.52rem; }
+            .date-grid { grid-template-columns: 1fr 1.4fr 1fr; gap: 6px; }
+            .date-grid label { font-size: 0.72rem; }
+            .date-grid select { font-size: 0.82rem; padding: 9px 5px; padding-right: 24px; background-size: 12px; }
+            #resultsGrid { grid-template-columns: 1fr; }
+            .btn-group { flex-direction: column; }
+            .btn { padding: 11px; font-size: 0.9rem; }
+            .result-card .result-value { font-size: 0.9rem; }
+            .result-card.highlight .result-value { font-size: 1.05rem; }
+            .live-counter .counter-num { font-size: 0.9rem; }
+            .live-counter .counter-label { font-size: 0.5rem; }
+            .ayah-card .arabic { font-size: 1.1rem; }
+            .ayah-card .bangla-translation { font-size: 0.82rem; }
+            .divine-reminder .arabic { font-size: 1.15rem; }
+            .hadith-card .hadith-text { font-size: 0.8rem; }
+            .top-bar-logo { font-size: 0.8rem; }
+            .top-btn { font-size: 0.7rem; padding: 5px 10px; }
+            .milestone-item { font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="main-wrapper">
+        <div class="top-bar">
+            <div class="top-bar-logo">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f2fe"/>
+                            <stop offset="100%" style="stop-color:#4facfe"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="100" height="100" rx="22" fill="url(#logoGrad)"/>
+                    <text x="50" y="68" font-size="52" text-anchor="middle" fill="#0f0c29" font-family="Arial" font-weight="bold">২</text>
+                </svg>
+                <span>বয়স ক্যালকুলেটর</span>
+            </div>
+            <div class="top-actions">
+                <button class="top-btn" onclick="openHistory()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    হিস্ট্রি
+                </button>
+                <button class="top-btn" id="installBtnTop" onclick="promptInstall()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    ইনস্টল
+                </button>
+            </div>
+        </div>
+
+        <div class="header">
+            <h1>🕌 বয়স ক্যালকুলেটর</h1>
+            <p>আপনার বয়স ও ইসলামিক দৃষ্টিকোণ থেকে জীবন হিসাব</p>
+        </div>
+
+        <div class="glass-card">
+            <div class="live-clock">
+                <div class="clock-item">
+                    <div class="value" id="liveDate">--</div>
+                    <div class="label">আজকের তারিখ</div>
+                </div>
+                <div class="clock-item">
+                    <div class="value" id="liveTime">--:--:--</div>
+                    <div class="label">সময়</div>
+                </div>
+                <div class="clock-item">
+                    <div class="value" id="liveDay">--</div>
+                    <div class="label">দিন</div>
+                </div>
+            </div>
+
+            <div class="date-grid">
+                <div>
+                    <label>দিন</label>
+                    <select id="selDay"></select>
+                </div>
+                <div>
+                    <label>মাস</label>
+                    <select id="selMonth">
+                        <option value="">-- মাস --</option>
+                        <option value="1">জানুয়ারি</option>
+                        <option value="2">ফেব্রুয়ারি</option>
+                        <option value="3">মার্চ</option>
+                        <option value="4">এপ্রিল</option>
+                        <option value="5">মে</option>
+                        <option value="6">জুন</option>
+                        <option value="7">জুলাই</option>
+                        <option value="8">আগস্ট</option>
+                        <option value="9">সেপ্টেম্বর</option>
+                        <option value="10">অক্টোবর</option>
+                        <option value="11">নভেম্বর</option>
+                        <option value="12">ডিসেম্বর</option>
+                    </select>
+                </div>
+                <div>
+                    <label>বছর</label>
+                    <select id="selYear"></select>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="calculateAge()">🔍 গণনা করুন</button>
+                <button class="btn btn-secondary" onclick="resetAll()">↻ রিসেট</button>
+            </div>
+
+            <div class="loading-indicator" id="loadingIndicator">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">গণনা করা হচ্ছে</div>
+            </div>
+
+            <div id="resultsGrid">
+                <div class="result-card full-width highlight" id="cardAge">
+                    <span class="result-icon">🎯</span>
+                    <div class="result-label">আপনার সঠিক বয়স</div>
+                    <div class="result-value" id="valAge">--</div>
+                </div>
+                <div class="result-card" id="cardTotalDays">
+                    <span class="result-icon">📆</span>
+                    <div class="result-label">মোট দিন</div>
+                    <div class="result-value" id="valTotalDays">--</div>
+                </div>
+                <div class="result-card" id="cardBirthDay">
+                    <span class="result-icon">🗓️</span>
+                    <div class="result-label">জন্মদিনের বার</div>
+                    <div class="result-value" id="valBirthDay">--</div>
+                </div>
+                <div class="result-card" id="cardNextBirthday">
+                    <span class="result-icon">🎈</span>
+                    <div class="result-label">পরবর্তী জন্মদিন</div>
+                    <div class="result-value" id="valNextBirthday">--</div>
+                </div>
+                <div class="result-card" id="cardDaysToBirthday">
+                    <span class="result-icon">⏳</span>
+                    <div class="result-label">জন্মদিন বাকি</div>
+                    <div class="result-value" id="valDaysToBirthday">--</div>
+                </div>
+                <div class="result-card" id="cardLastBirthday">
+                    <span class="result-icon">🎉</span>
+                    <div class="result-label">শেষ জন্মদিন</div>
+                    <div class="result-value" id="valLastBirthday">--</div>
+                </div>
+            </div>
+
+            <div class="live-counter" id="liveCounter">
+                <div class="counter-title">⏱️ আপনার জীবনক্ষণ প্রতিনিয়ত প্রবাহিত হচ্ছে</div>
+                <div class="counter-grid">
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntYears">--</div>
+                        <div class="counter-label">বছর</div>
+                    </div>
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntMonths">--</div>
+                        <div class="counter-label">মাস</div>
+                    </div>
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntDays">--</div>
+                        <div class="counter-label">দিন</div>
+                    </div>
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntHours">--</div>
+                        <div class="counter-label">ঘণ্টা</div>
+                    </div>
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntMinutes">--</div>
+                        <div class="counter-label">মিনিট</div>
+                    </div>
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntSeconds">--</div>
+                        <div class="counter-label">সেকেন্ড</div>
+                    </div>
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntHeartbeats">--</div>
+                        <div class="counter-label">হৃদস্পন্দন</div>
+                    </div>
+                    <div class="counter-item">
+                        <div class="counter-num" id="cntBreaths">--</div>
+                        <div class="counter-label">শ্বাস</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="milestone-card" id="milestoneCard">
+                <div class="milestone-title">🏆 জীবনের মাইলফলক</div>
+                <div class="milestone-list" id="milestoneList"></div>
+            </div>
+
+            <div class="islamic-section" id="islamicSection">
+                <div class="ayah-card" id="ayahCard">
+                    <div class="arabic" id="ayahArabic"></div>
+                    <div class="bangla-translation" id="ayahBangla"></div>
+                    <div class="reference" id="ayahRef"></div>
+                </div>
+
+                <div class="hadith-card" id="hadithCard">
+                    <div class="hadith-title">📖 হাদিস</div>
+                    <div class="hadith-text" id="hadithText"></div>
+                    <div class="hadith-ref" id="hadithRef"></div>
+                </div>
+
+                <div class="divine-reminder" id="divineCard">
+                    <div class="arabic" id="divineArabic"></div>
+                    <div class="bangla-translation" id="divineBangla"></div>
+                    <div class="reference" id="divineRef"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeHistory()"></div>
+    <div class="history-panel" id="historyPanel">
+        <div class="history-header">
+            <h2>📜 হিস্ট্রি</h2>
+            <button class="history-close" onclick="closeHistory()">✕</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="history-footer">
+            <button class="history-clear" onclick="clearHistory()">🗑️ সব হিস্ট্রি মুছুন</button>
+        </div>
+    </div>
+
+    <div class="install-modal" id="installModal">
+        <div class="install-modal-content">
+            <img class="im-logo" src="logo.jpg" alt="Logo" onerror="this.style.display='none'">
+            <h3 id="installModalTitle">📱 হোম স্ক্রিনে যোগ করুন</h3>
+            <p id="installModalDesc">আপনার ফোনের হোম স্ক্রিনে যোগ করে সহজে ব্যবহার করুন</p>
+            <div id="installGuideBox" style="display:none;"></div>
+            <button class="im-btn" id="installModalBtn" onclick="installApp()">✅ ইনস্টল করুন</button>
+            <button class="im-cancel" onclick="closeInstallModal()">পরে করব</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© ২০২৭ Al Hidaya Web Studio | Version 2.00</p>
+        <p>ডেভেলপার: <strong>আজমির আহমেদ</strong></p>
+        <div class="footer-buttons">
+            <button class="footer-btn footer-btn-back" onclick="window.location.href='index.html'">← Back</button>
+            <a href="https://bengeltigerwd.github.io/AL-HIDAYA-WEB-STUDIO-BD/" target="_blank" class="footer-btn footer-btn-site">🌐 Al Hidaya Web Studio</a>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="text/javascript">
+        var sc_project=13063120;
+        var sc_invisible=1;
+        var sc_security="efa28cc3";
+    </script>
+    <script type="text/javascript" src="https://www.statcounter.com/counter/counter.js" async></script>
+    <noscript><div class="statcounter"><a title="Web Analytics" href="https://statcounter.com/" target="_blank"><img class="statcounter" src="https://c.statcounter.com/13063120/0/efa28cc3/1/" alt="Web Analytics" referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+
+    <script>
+        // ============================================
+        // PARTICLES
+        // ============================================
+        (function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                p.style.animationDuration = (10 + Math.random() * 10) + 's';
+                p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+                container.appendChild(p);
+            }
+        })();
+
+        // ============================================
+        // BANGLA NUMBERS
+        // ============================================
+        const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+        function toBn(num) { return num.toString().replace(/\d/g, d => bnDigits[d]); }
+        function toBnComma(num) { return toBn(num.toLocaleString('en-IN')); }
+
+        const banglaDays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+        const banglaMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        const banglaMonthsShort = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্ট', 'অক্টো', 'নভে', 'ডিসে'];
+
+        (function populateSelectors() {
+            const daySel = document.getElementById('selDay');
+            const yearSel = document.getElementById('selYear');
+            daySel.innerHTML = '<option value="">-- দিন --</option>';
+            for (let i = 1; i <= 31; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = toBn(i);
+                daySel.appendChild(opt);
+            }
+            const currentYear = new Date().getFullYear();
+            yearSel.innerHTML = '<option value="">-- বছর --</option>';
+            for (let y = currentYear; y >= 1900; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = toBn(y);
+                yearSel.appendChild(opt);
+            }
+        })();
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveDate').textContent =
+                `${toBn(now.getDate())} ${banglaMonthsShort[now.getMonth()]} ${toBn(now.getFullYear())}`;
+            let h = now.getHours();
+            const m = now.getMinutes().toString().padStart(2, '0');
+            const s = now.getSeconds().toString().padStart(2, '0');
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            document.getElementById('liveTime').textContent = `${toBn(h)}:${toBn(m)}:${toBn(s)} ${ampm}`;
+            document.getElementById('liveDay').textContent = banglaDays[now.getDay()];
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show' + (type ? ' ' + type : '');
+            setTimeout(() => { toast.className = 'toast' + (type ? ' ' + type : ''); }, 4000);
+        }
+
+        // ============================================
+        // QURANIC AYAHS (30)
+        // ============================================
+        const quranAyats = [
+            { ar: "كُلُّ نَفْسٍ ذَائِقَةُ الْمَوْتِ ۖ ثُمَّ إِلَيْنَا تُرْجَعُونَ", bn: "প্রতিটি প্রাণী মৃত্যুর স্বাদ গ্রহণ করবে। তারপর তোমরা আমার কাছে ফিরে আসবে।", ref: "সূরা আল-আনকাবূত, আয়াত ৫৭" },
+            { ar: "وَمَا الْحَيَاةُ الدُّنْيَا إِلَّا لَهْوٌ وَلَعِبٌ ۚ وَإِنَّ الدَّارَ الْآخِرَةَ لَهِيَ الْحَيَوَانُ ۚ لَوْ كَانُوا يَعْلَمُونَ", bn: "দুনিয়ার জীবন তো শুধু ক্রীড়া ও খেলা। আর নিশ্চয়ই পরকালের ঘরই প্রকৃত জীবন; যদি তারা জানত।", ref: "সূরা আল-আনকাবূত, আয়াত ৬৪" },
+            { ar: "اعْلَمُوا أَنَّ اللَّهَ يُحْيِي الْأَرْضَ بَعْدَ مَوْتِهَا ۚ قَدْ بَيَّنَّا لَكُمُ الْآيَاتِ لَعَلَّكُمْ تَعْقِلُونَ", bn: "জেনে রাখো, আল্লাহই মৃত পৃথিবীকে জীবিত করেন। আমি তোমাদের জন্য নিদর্শনসমূহ স্পষ্ট করে দিয়েছি, যাতে তোমরা বুঝতে পারো।", ref: "সূরা আল-হাদীদ, আয়াত ১৭" },
+            { ar: "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ", bn: "যিনি মৃত্যু ও জীবন সৃষ্টি করেছেন তোমাদেরকে পরীক্ষা করার জন্য—কে তোমাদের মধ্যে কর্মে সর্বোত্তম। তিনি পরাক্রমশালী, ক্ষমাশীল।", ref: "সূরা আল-মুলক, আয়াত ২" },
+            { ar: "قُلْ إِنَّ الْمَوْتَ الَّذِي تَفِرُّونَ مِنْهُ فَإِنَّهُ مُلَاقِيكُمْ ۖ ثُمَّ تُرَدُّونَ إِلَىٰ عَالِمِ الْغَيْبِ وَالشَّهَادَةِ فَيُنَبِّئُكُم بِمَا كُنتُمْ تَعْمَلُونَ", bn: "বলো, নিশ্চয়ই যে মৃত্যু থেকে তোমরা পলায়ন করছ, তা তো তোমাদের সাথে মিলিত হবেই।", ref: "সূরা আল-জুমুআ, আয়াত ৮" },
+            { ar: "وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ", bn: "আমি জিন ও মানুষকে সৃষ্টি করেছি শুধুমাত্র আমার ইবাদতের জন্য।", ref: "সূরা আয-যারিয়াত, আয়াত ৫৬" },
+            { ar: "يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَلْتَنظُرْ نَفْسٌ مَّا قَدَّمَتْ لِغَدٍ ۖ وَاتَّقُوا اللَّهَ ۚ إِنَّ اللَّهَ خَبِيرٌ بِمَا تَعْمَلُونَ", bn: "হে ঈমানদারগণ! আল্লাহকে ভয় করো এবং প্রত্যেকে চিন্তা করো যে, আগামীকালের জন্য সে কী প্রস্তুতি নিয়েছে।", ref: "সূরা আল-হাশর, আয়াত ১৮" },
+            { ar: "وَلَا تَكُونُوا كَالَّذِينَ نَسُوا اللَّهَ فَأَنسَاهُمْ أَنفُسَهُمْ ۚ أُولَٰئِكَ هُمُ الْفَاسِقُونَ", bn: "তোমরা তাদের মতো হয়ো না, যারা আল্লাহকে ভুলে গেছে; ফলে আল্লাহও তাদেরকে নিজেদের ভুলিয়ে দিয়েছেন।", ref: "সূরা আল-হাশর, আয়াত ১৯" },
+            { ar: "يَا أَيُّهَا الْإِنسَانُ إِنَّكَ كَادِحٌ إِلَىٰ رَبِّكَ كَدْحًا فَمُلَاقِيهِ", bn: "হে মানুষ! নিশ্চয়ই তুমি তোমার প্রতিপালকের দিকে কঠোর পরিশ্রম করে চলেছ, অবশেষে তাঁর সাথেই মিলিত হবে।", ref: "সূরা আল-ইনশিকাক, আয়াত ৬" },
+            { ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا إِنَّ مَعَ الْعُسْرِ يُسْرًا", bn: "নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে। নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে।", ref: "সূরা আশ-শারহ, আয়াত ৫-৬" },
+            { ar: "وَمَن يَعْمَلْ سُوءًا أَوْ يَظْلِمْ نَفْسَهُ ثُمَّ يَسْتَغْفِرِ اللَّهَ يَجِدِ اللَّهَ غَفُورًا رَّحِيمًا", bn: "যে মন্দ কাজ করে বা নিজের প্রতি জুলুম করে, তারপর আল্লাহর কাছে ক্ষমা প্রার্থনা করে, সে আল্লাহকে ক্ষমাশীল, পরম দয়ালু পাবে।", ref: "সূরা আন-নিসা, আয়াত ১১০" },
+            { ar: "إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ", bn: "নিশ্চয়ই আল্লাহ কোনো জাতির অবস্থা পরিবর্তন করেন না, যতক্ষণ না তারা নিজেদের অবস্থা পরিবর্তন করে।", ref: "সূরা আর-রাদ, আয়াত ১১" },
+            { ar: "وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ", bn: "ধৈর্য ধারণ করো, নিশ্চয়ই আল্লাহ সৎকর্মশীলদের প্রতিদান নষ্ট করেন না।", ref: "সূরা হূদ, আয়াত ১১৫" },
+            { ar: "إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ فَأَصْلِحُوا بَيْنَ أَخَوَيْكُمْ ۚ وَاتَّقُوا اللَّهَ لَعَلَّكُمْ تُرْحَمُونَ", bn: "নিশ্চয়ই মুমিনগণ পরস্পর ভাই ভাই। সুতরাং তোমরা তোমাদের দুই ভাইয়ের মধ্যে মীমাংসা করে দাও এবং আল্লাহকে ভয় করো।", ref: "সূরা আল-হুজুরাত, আয়াত ১০" },
+            { ar: "وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ", bn: "আমি তোমাকে সমগ্র বিশ্বের জন্য রহমত হিসেবেই পাঠিয়েছি।", ref: "সূরা আল-আম্বিয়া, আয়াত ১০৭" },
+            { ar: "إِنَّ اللَّهَ مَعَ الَّذِينَ اتَّقَوا وَّالَّذِينَ هُم مُّحْسِنُونَ", bn: "নিশ্চয়ই আল্লাহ মুত্তাকীদের সাথে আছেন এবং যারা সৎকর্মশীল তাদের সাথে আছেন।", ref: "সূরা আন-নাহল, আয়াত ১২৮" },
+            { ar: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", bn: "হে আমাদের প্রতিপালক! আমাদেরকে দুনিয়াতে কল্যাণ দান করো এবং আখিরাতেও কল্যাণ দান করো এবং আমাদেরকে জাহান্নামের শাস্তি থেকে রক্ষা করো।", ref: "সূরা আল-বাকারা, আয়াত ২০১" },
+            { ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ", bn: "আল্লাহ কোনো প্রাণকে তার সামর্থ্যের বাইরে ভার অর্পণ করেন না।", ref: "সূরা আল-বাকারা, আয়াত ২৮৬" },
+            { ar: "وَلَا تَقْرَبُوا الزِّنَىٰ ۖ إِنَّهُ كَانَ فَاحِشَةً وَسَاءَ سَبِيلًا", bn: "ব্যভিচারের কাছেও যেও না, নিশ্চয়ই তা অশ্লীল কাজ এবং অতি মন্দ পথ।", ref: "সূরা আল-ইসরা, আয়াত ৩২" },
+            { ar: "وَلَا تَمْشِ فِي الْأَرْضِ مَرَحًا ۖ إِنَّكَ لَن تَخْرِقَ الْأَرْضَ وَلَن تَبْلُغَ الْجِبَالَ طُولًا", bn: "আর পৃথিবীতে দম্ভভরে চলো না। নিশ্চয়ই তুমি কখনো ভূমিকে বিদীর্ণ করতে পারবে না এবং উচ্চতায়ও পর্বতকে ছুঁতে পারবে না।", ref: "সূরা আল-ইসরা, আয়াত ৩৭" },
+            { ar: "وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِ عِلْمٌ ۚ إِنَّ السَّمْعَ وَالْبَصَرَ وَالْفُؤَادَ كُلُّ أُولَٰئِكَ كَانَ عَنْهُ مَسْئُولًا", bn: "যে বিষয়ে তোমার জ্ঞান নেই তার পেছনে পড়ো না। নিশ্চয়ই কান, চোখ ও হৃদয়—এদের প্রত্যেকটির সম্পর্কে জিজ্ঞাসাবাদ করা হবে।", ref: "সূরা আল-ইসরা, আয়াত ৩৬" },
+            { ar: "إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ وَإِيتَاءِ ذِي الْقُرْبَىٰ وَيَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ وَالْبَغْيِ ۚ يَعِظُكُمْ لَعَلَّكُمْ تَذَكَّرُونَ", bn: "নিশ্চয়ই আল্লাহ ন্যায়বিচার, সদাচরণ ও আত্মীয়দেরকে (অধিকার) প্রদানের আদেশ দেন এবং অশ্লীলতা, অসৎ কাজ ও সীমালঙ্ঘন থেকে নিষেধ করেন।", ref: "সূরা আন-নাহল, আয়াত ৯০" },
+            { ar: "وَأَوْفُوا بِالْعَهْدِ ۖ إِنَّ الْعَهْدَ كَانَ مَسْئُولًا", bn: "আর প্রতিশ্রুতি পূর্ণ করো। নিশ্চয়ই প্রতিশ্রুতি সম্পর্কে জিজ্ঞাসাবাদ করা হবে।", ref: "সূরা আল-ইসরা, আয়াত ৩৪" },
+            { ar: "وَمَا أُوتِيتُم مِّن شَيْءٍ فَمَتَاعُ الْحَيَاةِ الدُّنْيَا وَزِينَتُهَا ۚ وَمَا عِندَ اللَّهِ خَيْرٌ وَأَبْقَىٰ ۚ أَفَلَا تَعْقِلُونَ", bn: "তোমাদেরকে যা কিছু দেওয়া হয়েছে, তা তো দুনিয়ার জীবনের সামগ্রী ও তার সৌন্দর্যমাত্র। আর আল্লাহর কাছে যা আছে তা উত্তম ও স্থায়ী।", ref: "সূরা আল-কাসাস, আয়াত ৬০" },
+            { ar: "وَلَا تَمُدَّنَّ عَيْنَيْكَ إِلَىٰ مَا أَتَيْنَا بِهِ أَزْوَاجًا مِّنْهُمْ زَهْرَةَ الْحَيَاةِ الدُّنْيَا لِنَفْتِنَهُمْ فِيهِ ۚ وَرِزْقُ رَبِّكَ خَيْرٌ وَأَبْقَىٰ", bn: "তুমি তাদের মধ্যকার বিভিন্ন শ্রেণির লোকদেরকে যে পার্থিব জীবনের চাকচিক্য দিয়েছি, তার দিকে চোখ তুলে তাকিও না—এটা তাদেরকে পরীক্ষা করার জন্যই দিয়েছি।", ref: "সূরা ত্বা-হা, আয়াত ১৩১" },
+            { ar: "وَمَنْ أَعْرَضَ عَن ذِكْرِي فَإِنَّ لَهُ مَعِيشَةً ضَنكًا وَنَحْشُرُهُ يَوْمَ الْقِيَامَةِ أَعْمَىٰ", bn: "যে আমার স্মরণ থেকে মুখ ফিরিয়ে নেবে, তার জন্য হবে সংকীর্ণ জীবন এবং কিয়ামতের দিন আমি তাকে অন্ধ অবস্থায় পুনরুত্থিত করব।", ref: "সূরা ত্বা-হা, আয়াত ১২৪" },
+            { ar: "قَالَ رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي", bn: "সে বলল, হে আমার প্রতিপালক! আমার বক্ষ প্রশস্ত করে দাও এবং আমার কাজ সহজ করে দাও।", ref: "সূরা ত্বা-হা, আয়াত ২৫-২৬" },
+            { ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ", bn: "আল্লাহ, তিনি ছাড়া কোনো ইলাহ নেই। তিনি চিরঞ্জীব, সর্বসত্তার ধারক। তাকে তন্দ্রা বা নিদ্রা স্পর্শ করে না।", ref: "সূরা আল-বাকারা, আয়াত ২৫৫ (আয়াতুল কুরসী)" },
+            { ar: "كُنتُمْ خَيْرَ أُمَّةٍ أُخْرِجَتْ لِلنَّاسِ تَأْمُرُونَ بِالْمَعْرُوفِ وَتَنْهَوْنَ عَنِ الْمُنكَرِ وَتُؤْمِنُونَ بِاللَّهِ", bn: "তোমরাই সর্বোত্তম উম্মত, যাদেরকে মানুষের জন্য বের করা হয়েছে—তোমরা সৎকাজের আদেশ দাও, অসৎকাজ থেকে নিষেধ করো।", ref: "সূরা আলে ইমরান, আয়াত ১১০" },
+            { ar: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", bn: "সুতরাং তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব। আমার প্রতি কৃতজ্ঞ থাকো এবং অকৃতজ্ঞ হয়ো না।", ref: "সূরা আল-বাকারা, আয়াত ১৫২" }
+        ];
+
+        const hadiths = [
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'তোমাদের মধ্যে সেই ব্যক্তি সর্বোত্তম, যার আখলাক (চরিত্র) সর্বোত্তম।'", ref: "— সহীহ বুখারী, হাদিস ৬০৩৫" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'প্রতিটি ভালো কাজই সাদাকা (দান)।'", ref: "— সহীহ মুসলিম, হাদিস ১০০৫" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'যে ব্যক্তি আল্লাহ ও আখিরাতের দিনে বিশ্বাস রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।'", ref: "— সহীহ বুখারী, হাদিস ৬০১৮" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিম নিরাপদ থাকে।'", ref: "— সহীহ বুখারী, হাদিস ১০" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'দুনিয়ার জীবন আখিরাতের তুলনায় তেমন, যেমন তোমাদের কেউ সমুদ্রে আঙুল ডুবিয়ে তোলে—সে কতটুকু পানি নিয়ে ফিরে?'", ref: "— সহীহ মুসলিম, হাদিস ২৮৫৮" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'তোমরা দুনিয়ায় মুসাফিরের মতো থাকো।'", ref: "— সহীহ বুখারী, হাদিস ৬৪১৬" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'পাঁচটি জিনিসের আগে পাঁচটি জিনিসকে গনিমত হিসেবে গ্রহণ করো: বার্ধক্যের আগে যৌবন, অসুস্থতার আগে সুস্থতা, ব্যস্ততার আগে অবসর, দারিদ্র্যের আগে সচ্ছলতা এবং মৃত্যুর আগে জীবন।'", ref: "— সহীহ বুখারী, হাদিস ৬৪১৬ (মিশকাত)" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'তোমাদের মধ্যে সর্বোত্তম সেই ব্যক্তি, যে কুরআন শিক্ষা করে এবং অন্যকে শিক্ষা দেয়।'", ref: "— সহীহ বুখারী, হাদিস ৫০২৭" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'আল্লাহ তোমাদের শরীর ও চেহারার দিকে দেখেন না, বরং তোমাদের অন্তর ও আমলের দিকে দেখেন।'", ref: "— সহীহ মুসলিম, হাদিস ২৫৬৪" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'তোমরা আল্লাহকে ভয় করো এবং তোমাদের সন্তানদেরকে নামাজের আদেশ দাও সাত বছর বয়সে।'", ref: "— সুনানে আবু দাউদ, হাদিস ৪৯৫" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'মৃত্যুই是最好的 উপদেশ।'", ref: "— সহীহ মুসলিম, হাদিস ২৯৬৬ (মিশকাত)" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'প্রকৃত বীর সে নয় যে কুস্তিতে শক্তিশালী, বরং প্রকৃত বীর সে, যে ক্রোধের সময় নিজেকে নিয়ন্ত্রণ করতে পারে।'", ref: "— সহীহ বুখারী, হাদিস ৬১১৪" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'তোমরা দুনিয়ার জন্য এমনভাবে কাজ করো, যেন চিরকাল বেঁচে থাকবে; আবার আখিরাতের জন্যও এমনভাবে কাজ করো, যেন আগামীকাল মৃত্যুবরণ করবে।'", ref: "— মিশকাত, হাদিস ৫১৫৭" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'তোমাদের মধ্যে সেই ব্যক্তি সর্বোত্তম, যে তার পরিবারের জন্য সর্বোত্তম।'", ref: "— সুনানে তিরমিজি, হাদিস ৩৮৯৫" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'যে ব্যক্তি আল্লাহর জন্য বিনয়ী হয়, আল্লাহ তার মর্যাদা বাড়িয়ে দেন।'", ref: "— সহীহ মুসলিম, হাদিস ২৫৮৮" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'তোমরা কুরআন পড়ো, কারণ কুরআন কিয়ামতের দিন তার পাঠকের জন্য সুপারিশ করবে।'", ref: "— সহীহ মুসলিম, হাদিস ৮০৪" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'সর্বোত্তম যিকির হলো—লা ইলাহা ইল্লাল্লাহ।'", ref: "— সুনানে তিরমিজি, হাদিস ৩৩৮৩" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'যে ব্যক্তি আল্লাহর ভয়ে ক্রন্দন করে, তার জন্য জাহান্নামের আগুন হারাম হয়ে যায়।'", ref: "— সুনানে তিরমিজি, হাদিস ১৬৩৩" },
+            { text: "রাসূলুল্লাহ (সা.) বলেছেন: 'যে ব্যক্তি সত্য কথা বলে, আল্লাহ তার মর্যাদা বাড়িয়ে দেন।'", ref: "— সহীহ বুখারী" }
+        ];
+
+        const divineReminders = [
+            { ar: "اللَّهُ يَبْسُطُ الرِّزْقَ لِمَن يَشَاءُ وَيَقْدِرُ ۚ وَفَرِحُوا بِالْحَيَاةِ الدُّنْيَا ۖ وَمَا الْحَيَاةُ الدُّنْيَا فِي الْآخِرَةِ إِلَّا مَتَاعٌ", bn: "আল্লাহ যাকে ইচ্ছা রিযিক প্রশস্ত করেন এবং সংকুচিত করেন। আখিরাতের তুলনায় দুনিয়ার জীবন সামান্য সামগ্রী ছাড়া কিছু নয়।", ref: "সূরা আর-রাদ, আয়াত ২৬" },
+            { ar: "وَلِلَّهِ غَيْبُ السَّمَاوَاتِ وَالْأَرْضِ ۚ وَمَا أَمْرُ السَّاعَةِ إِلَّا كَلَمْحِ الْبَصَرِ أَوْ هُوَ أَقْرَبُ ۚ إِنَّ اللَّهَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", bn: "আকাশমণ্ডল ও পৃথিবীর অদৃশ্য বিষয় আল্লাহরই। কিয়ামতের ব্যাপার তো চোখের পলকের মতো। নিশ্চয়ই আল্লাহ সবকিছুর উপর সর্বশক্তিমান।", ref: "সূরা আন-নাহল, আয়াত ৭৭" },
+            { ar: "كُلُّ نَفْسٍ ذَائِقَةُ الْمَوْتِ ۖ ثُمَّ إِلَيْنَا تُرْجَعُونَ", bn: "প্রতিটি প্রাণী মৃত্যুর স্বাদ গ্রহণ করবে। তারপর তোমরা আমার কাছে ফিরে আসবে।", ref: "সূরা আল-আনকাবূত, আয়াত ৫৭" },
+            { ar: "وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ", bn: "আমি জিন ও মানুষকে সৃষ্টি করেছি শুধুমাত্র আমার ইবাদতের জন্য।", ref: "সূরা আয-যারিয়াত, আয়াত ৫৬" },
+            { ar: "إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ", bn: "নিশ্চয়ই আল্লাহ কোনো জাতির অবস্থা পরিবর্তন করেন না, যতক্ষণ না তারা নিজেদের অবস্থা পরিবর্তন করে।", ref: "সূরা আর-রাদ, আয়াত ১১" }
+        ];
+
+        const monthsMaxDays = [31,28,31,30,31,30,31,31,30,31,30,31];
+        function getDaysInMonth(month, year) {
+            if (month === 2 && (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))) return 29;
+            return monthsMaxDays[month - 1];
+        }
+        function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        // ============================================
+        // HISTORY
+        // ============================================
+        const HISTORY_KEY = 'ageCalculatorHistoryV2';
+
+        function getHistory() {
+            try {
+                const data = localStorage.getItem(HISTORY_KEY);
+                if (!data) return [];
+                const parsed = JSON.parse(data);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function saveHistory(entry) {
+            try {
+                let history = getHistory();
+                history = history.filter(h => h && h.dob !== entry.dob);
+                history.unshift(entry);
+                history = history.slice(0, 30);
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+                return true;
+            } catch (e) { return false; }
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('historyList');
+            const history = getHistory();
+            if (history.length === 0) {
+                listEl.innerHTML = '<div class="history-empty">📭 এখনো কোনো হিস্ট্রি নেই<br><span style="font-size:0.78rem">গণনা করলে এখানে জমা হবে</span></div>';
+                return;
+            }
+            listEl.innerHTML = '';
+            history.forEach((h) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.onclick = () => loadHistoryItem(h);
+                item.innerHTML = `
+                    <div class="hi-dob">🎂 ${h.dobBn}</div>
+                    <div class="hi-age">বয়স: ${h.ageBn}</div>
+                    <div class="hi-date">📅 ${h.timestamp}</div>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function loadHistoryItem(h) {
+            closeHistory();
+            document.getElementById('selDay').value = h.day;
+            document.getElementById('selMonth').value = h.month;
+            document.getElementById('selYear').value = h.year;
+            setTimeout(() => calculateAge(true), 400);
+        }
+
+        function openHistory() {
+            renderHistory();
+            document.getElementById('historyPanel').classList.add('open');
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        function closeHistory() {
+            document.getElementById('historyPanel').classList.remove('open');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        function clearHistory() {
+            if (confirm('সব হিস্ট্রি মুছে ফেলতে চান?')) {
+                localStorage.removeItem(HISTORY_KEY);
+                renderHistory();
+                showToast('✅ হিস্ট্রি মুছে ফেলা হয়েছে', 'success');
+            }
+        }
+
+        function renderMilestones(ageYears, totalDays) {
+            const milestones = [
+                { label: '১ লক্ষ ঘণ্টা পূর্ণ', value: Math.ceil(100000 / 24) + ' দিনে' },
+                { label: '১০ লক্ষ মিনিট পূর্ণ', value: Math.ceil(1000000 / (24*60)) + ' দিনে' },
+                { label: '১০ হাজার দিন পূর্ণ', value: '১০,০০০ দিনে' },
+                { label: '১০ কোটি সেকেন্ড পূর্ণ', value: Math.ceil(100000000 / (24*3600)) + ' দিনে' }
+            ];
+            const listEl = document.getElementById('milestoneList');
+            listEl.innerHTML = '';
+            milestones.forEach(m => {
+                const item = document.createElement('div');
+                item.className = 'milestone-item';
+                item.innerHTML = `<span class="mi-label">${m.label}</span><span class="mi-value">${m.value}</span>`;
+                listEl.appendChild(item);
+            });
+        }
+
+        let liveCounterInterval = null;
+        let birthDateForCounter = null;
+
+        function startLiveCounter() {
+            if (liveCounterInterval) clearInterval(liveCounterInterval);
+            function update() {
+                if (!birthDateForCounter) return;
+                const now = new Date();
+                const birth = birthDateForCounter;
+                const diffMs = now - birth;
+                const totalSeconds = Math.floor(diffMs / 1000);
+                const totalMinutes = Math.floor(totalSeconds / 60);
+                let years = now.getFullYear() - birth.getFullYear();
+                let months = now.getMonth() - birth.getMonth();
+                if (now.getDate() < birth.getDate()) months--;
+                if (months < 0) { years--; months += 12; }
+                let daysInAge = now.getDate() - birth.getDate();
+                if (daysInAge < 0) {
+                    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                    daysInAge += prevMonth.getDate();
+                }
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                const seconds = now.getSeconds();
+                const heartbeats = Math.floor(totalMinutes * 72 + seconds * 1.2);
+                const breaths = Math.floor(totalMinutes * 16);
+                document.getElementById('cntYears').textContent = toBn(years);
+                document.getElementById('cntMonths').textContent = toBn(months);
+                document.getElementById('cntDays').textContent = toBn(daysInAge);
+                document.getElementById('cntHours').textContent = toBn(hours);
+                document.getElementById('cntMinutes').textContent = toBn(minutes);
+                document.getElementById('cntSeconds').textContent = toBn(seconds);
+                document.getElementById('cntHeartbeats').textContent = toBnComma(heartbeats);
+                document.getElementById('cntBreaths').textContent = toBnComma(breaths);
+            }
+            update();
+            liveCounterInterval = setInterval(update, 1000);
+        }
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        let isCalculating = false;
+
+        async function calculateAge(fromHistory = false) {
+            if (isCalculating) return;
+            const day = parseInt(document.getElementById('selDay').value);
+            const month = parseInt(document.getElementById('selMonth').value);
+            const year = parseInt(document.getElementById('selYear').value);
+            if (!day || !month || !year) {
+                showToast('⚠️ দয়া করে দিন, মাস ও বছর নির্বাচন করুন!');
+                return;
+            }
+            const maxDay = getDaysInMonth(month, year);
+            if (day > maxDay) {
+                showToast(`⚠️ ${banglaMonths[month-1]} মাসে ${toBn(maxDay)} দিনের বেশি নেই!`);
+                return;
+            }
+            const birthDate = new Date(year, month - 1, day);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (birthDate > today) {
+                showToast('⚠️ জন্মতারিখ ভবিষ্যতের হতে পারে না!');
+                return;
+            }
+            isCalculating = true;
+
+            document.getElementById('resultsGrid').classList.remove('show');
+            document.querySelectorAll('.result-card').forEach(c => c.classList.remove('visible'));
+            document.getElementById('liveCounter').classList.remove('show', 'visible');
+            document.getElementById('milestoneCard').classList.remove('show', 'visible');
+            document.getElementById('islamicSection').classList.remove('show', 'visible');
+            document.getElementById('ayahCard').classList.remove('visible');
+            document.getElementById('hadithCard').classList.remove('visible');
+            document.getElementById('divineCard').classList.remove('visible');
+            document.getElementById('loadingIndicator').classList.add('show');
+
+            await sleep(800);
+
+            let ageYears = today.getFullYear() - birthDate.getFullYear();
+            let ageMonths = today.getMonth() - birthDate.getMonth();
+            let ageDays = today.getDate() - birthDate.getDate();
+            if (ageDays < 0) {
+                ageMonths--;
+                const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                ageDays += prevMonth.getDate();
+            }
+            if (ageMonths < 0) { ageYears--; ageMonths += 12; }
+            const diffMs = today.getTime() - birthDate.getTime();
+            const totalDays = Math.floor(diffMs / (1000 * 3600 * 24));
+            let nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            if (nextBirthday <= today) nextBirthday.setFullYear(today.getFullYear() + 1);
+            const daysToBirthday = Math.ceil((nextBirthday - today) / (1000 * 3600 * 24));
+            const lastBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            if (lastBirthday > today) lastBirthday.setFullYear(today.getFullYear() - 1);
+            const formatDate = (d) => `${toBn(d.getDate())} ${banglaMonths[d.getMonth()]} ${toBn(d.getFullYear())}`;
+
+            document.getElementById('valAge').textContent = `${toBn(ageYears)} বছর ${toBn(ageMonths)} মাস ${toBn(ageDays)} দিন`;
+            document.getElementById('valTotalDays').textContent = toBnComma(totalDays);
+            document.getElementById('valBirthDay').textContent = banglaDays[birthDate.getDay()];
+            document.getElementById('valNextBirthday').textContent = formatDate(nextBirthday);
+            document.getElementById('valDaysToBirthday').textContent = `${toBn(daysToBirthday)} দিন`;
+            document.getElementById('valLastBirthday').textContent = formatDate(lastBirthday);
+
+            document.getElementById('loadingIndicator').classList.remove('show');
+            document.getElementById('resultsGrid').classList.add('show');
+            await sleep(300);
+
+            const cards = document.querySelectorAll('.result-card');
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].classList.add('visible');
+                await sleep(500);
+            }
+
+            if (!fromHistory) {
+                const ageBn = `${toBn(ageYears)} বছর ${toBn(ageMonths)} মাস ${toBn(ageDays)} দিন`;
+                saveHistory({
+                    dob: `${day}/${month}/${year}`,
+                    dobBn: `${toBn(day)} ${banglaMonths[month-1]} ${toBn(year)}`,
+                    ageBn,
+                    timestamp: `${toBn(today.getDate())} ${banglaMonthsShort[today.getMonth()]} ${toBn(today.getFullYear())}, ${toBn(today.getHours())}:${toBn(today.getMinutes().toString().padStart(2,'0'))}`,
+                    day, month, year
+                });
+            }
+
+            birthDateForCounter = birthDate;
+            startLiveCounter();
+            document.getElementById('liveCounter').classList.add('show');
+            await sleep(200);
+            document.getElementById('liveCounter').classList.add('visible');
+            await sleep(700);
+
+            renderMilestones(ageYears, totalDays);
+            document.getElementById('milestoneCard').classList.add('show');
+            await sleep(200);
+            document.getElementById('milestoneCard').classList.add('visible');
+            await sleep(700);
+
+            const ayah = pickRandom(quranAyats);
+            document.getElementById('ayahArabic').textContent = ayah.ar;
+            document.getElementById('ayahBangla').textContent = ayah.bn;
+            document.getElementById('ayahRef').textContent = '📖 ' + ayah.ref;
+
+            const hadith = pickRandom(hadiths);
+            document.getElementById('hadithText').textContent = hadith.text;
+            document.getElementById('hadithRef').textContent = hadith.ref;
+
+            const divine = pickRandom(divineReminders);
+            document.getElementById('divineArabic').textContent = divine.ar;
+            document.getElementById('divineBangla').textContent = divine.bn;
+            document.getElementById('divineRef').textContent = '🕌 ' + divine.ref;
+
+            document.getElementById('islamicSection').classList.add('show');
+            await sleep(200);
+            document.getElementById('islamicSection').classList.add('visible');
+            await sleep(300);
+            document.getElementById('ayahCard').classList.add('visible');
+            await sleep(500);
+            document.getElementById('hadithCard').classList.add('visible');
+            await sleep(500);
+            document.getElementById('divineCard').classList.add('visible');
+
+            if (window.innerWidth < 600) {
+                await sleep(500);
+                document.getElementById('resultsGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            isCalculating = false;
+        }
+
+        function resetAll() {
+            if (isCalculating) return;
+            document.getElementById('selDay').value = '';
+            document.getElementById('selMonth').value = '';
+            document.getElementById('selYear').value = '';
+            document.getElementById('resultsGrid').classList.remove('show');
+            document.querySelectorAll('.result-card').forEach(c => c.classList.remove('visible'));
+            document.getElementById('liveCounter').classList.remove('show', 'visible');
+            document.getElementById('milestoneCard').classList.remove('show', 'visible');
+            document.getElementById('islamicSection').classList.remove('show', 'visible');
+            document.getElementById('ayahCard').classList.remove('visible');
+            document.getElementById('hadithCard').classList.remove('visible');
+            document.getElementById('divineCard').classList.remove('visible');
+            document.getElementById('loadingIndicator').classList.remove('show');
+            if (liveCounterInterval) { clearInterval(liveCounterInterval); liveCounterInterval = null; }
+            birthDateForCounter = null;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('selMonth').addEventListener('change', updateDayOptions);
+        document.getElementById('selYear').addEventListener('change', updateDayOptions);
+
+        function updateDayOptions() {
+            const month = parseInt(document.getElementById('selMonth').value);
+            const year = parseInt(document.getElementById('selYear').value) || new Date().getFullYear();
+            const daySel = document.getElementById('selDay');
+            const currentVal = daySel.value;
+            if (!month) return;
+            const maxDay = getDaysInMonth(month, year);
+            const currentCount = daySel.options.length - 1;
+            if (currentCount !== maxDay) {
+                daySel.innerHTML = '<option value="">-- দিন --</option>';
+                for (let i = 1; i <= maxDay; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = i;
+                    opt.textContent = toBn(i);
+                    daySel.appendChild(opt);
+                }
+                if (currentVal && parseInt(currentVal) <= maxDay) daySel.value = currentVal;
+            }
+        }
+
+        // ============================================
+        // PWA INSTALL - সঠিক ইনস্টল ডায়ালগ
+        // ============================================
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('✅ Install prompt ready');
+        });
+
+        window.addEventListener('appinstalled', (e) => {
+            console.log('✅ App installed successfully');
+            deferredPrompt = null;
+            showToast('✅ হোম স্ক্রিনে যোগ হয়েছে!', 'success');
+            const btn = document.getElementById('installBtnTop');
+            if (btn) btn.style.display = 'none';
+        });
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                             window.navigator.standalone === true;
+
+        if (isStandalone) {
+            const btn = document.getElementById('installBtnTop');
+            if (btn) btn.style.display = 'none';
+        }
+
+        function promptInstall() {
+            if (isStandalone) {
+                showToast('✅ অ্যাপ ইতিমধ্যে ইনস্টল করা আছে!', 'success');
+                return;
+            }
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showToast('✅ ইনস্টল হচ্ছে...', 'success');
+                    } else {
+                        showToast('❌ ইনস্টল বাতিল করা হয়েছে');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                showInstallModal();
+            }
+        }
+
+        function showInstallModal() {
+            const modal = document.getElementById('installModal');
+            const guideBox = document.getElementById('installGuideBox');
+            const title = document.getElementById('installModalTitle');
+            const desc = document.getElementById('installModalDesc');
+            const mainBtn = document.getElementById('installModalBtn');
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isAndroid = /Android/.test(navigator.userAgent);
+            if (isIOS) {
+                title.textContent = '📱 iPhone-এ ইনস্টল করুন';
+                desc.textContent = 'Safari ব্রাউজারে এই ধাপগুলো অনুসরণ করুন:';
+                guideBox.style.display = 'block';
+                guideBox.innerHTML = `<strong>১.</strong> নিচের শেয়ার আইকনে (📤) চাপুন<br><strong>২.</strong> "Add to Home Screen" নির্বাচন করুন<br><strong>৩.</strong> "Add" চাপুন`;
+                mainBtn.style.display = 'none';
+            } else if (isAndroid) {
+                title.textContent = '📱 Android-এ ইনস্টল করুন';
+                desc.textContent = 'Chrome ব্রাউজারে এই ধাপগুলো অনুসরণ করুন:';
+                guideBox.style.display = 'block';
+                guideBox.innerHTML = `<strong>১.</strong> উপরে ডানদিকে মেনু (⋮) চাপুন<br><strong>২.</strong> "Install app" বা "Add to Home screen" নির্বাচন করুন<br><strong>৩.</strong> "Install" চাপুন`;
+                mainBtn.style.display = 'none';
+            } else {
+                title.textContent = '💻 ডেস্কটপে ইনস্টল করুন';
+                desc.textContent = 'ব্রাউজারের অ্যাড্রেস বারে ইনস্টল আইকনে ক্লিক করুন';
+                guideBox.style.display = 'block';
+                guideBox.innerHTML = `<strong>১.</strong> অ্যাড্রেস বারের ডানদিকে ⊕ বা ইনস্টল আইকন খুঁজুন<br><strong>২.</strong> "Install" এ ক্লিক করুন`;
+                mainBtn.style.display = 'none';
+            }
+            modal.classList.add('show');
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showToast('✅ ইনস্টল হচ্ছে...', 'success');
+                    }
+                    deferredPrompt = null;
+                    closeInstallModal();
+                });
+            }
+        }
+
+        function closeInstallModal() {
+            document.getElementById('installModal').classList.remove('show');
+        }
+
+        document.getElementById('installModal').addEventListener('click', function(e) {
+            if (e.target === this) closeInstallModal();
+        });
+
+        // Service Worker রেজিস্ট্রেশন
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(() => console.log('✅ Service Worker registered'))
+                    .catch(err => console.log('ℹ️ SW not found:', err.message));
+            });
+        }
+    </script>
+</body>
+</html>
